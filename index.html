@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Kunal Kandpal — Gully Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #0a0a0a;
+  --white: #f5f0e8;
+  --mid: #1a1a1a;
+  --accent: #ff3c00;
+  --accent2: #ffd600;
+  --border: rgba(255,255,255,0.1);
+  --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Space Mono', 'Courier New', Courier, monospace;
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.progress-bar {
+  position: fixed; top: 0; left: 0;
+  height: 3px; background: var(--accent);
+  z-index: 200; width: 0%;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 40px;
+  background: rgba(10,10,10,0.96);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 20px; letter-spacing: 3px; color: var(--accent);
+}
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a {
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(245,240,232,0.5); text-decoration: none;
+  font-family: var(--font-mono); transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+  background: var(--accent); color: var(--black); border: none;
+  padding: 10px 20px; cursor: pointer; font-weight: 700;
+  transition: background 0.2s;
+}
+.nav-cta:hover { background: var(--accent2); }
+
+/* HAMBURGER */
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 4px;
+}
+.hamburger span { display: block; width: 24px; height: 2px; background: var(--white); transition: all 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none; position: fixed;
+  top: 57px; left: 0; right: 0;
+  background: rgba(10,10,10,0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px; z-index: 99;
+  flex-direction: column;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(245,240,232,0.7);
+  text-decoration: none; padding: 14px 0;
+  border-bottom: 1px solid var(--border); display: block;
+}
+.mobile-menu a:last-child { border-bottom: none; }
+
+/* SHARED */
+section { padding: 120px 60px 80px; position: relative; overflow: hidden; }
+.section-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px;
+  color: var(--accent); text-transform: uppercase; margin-bottom: 14px; display: block;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 6vw, 76px); letter-spacing: 1px; line-height: 1;
+}
+.divider { width: 40px; height: 3px; background: var(--accent); margin: 18px 0; }
+
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* HERO */
+#hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; padding-top: 100px; padding-bottom: 60px;
+}
+.hero-eyebrow {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 4px;
+  color: var(--accent); text-transform: uppercase; margin-bottom: 20px;
+  opacity: 0; animation: fadeUp 0.6s ease 0.2s forwards;
+}
+.hero-name {
+  font-family: var(--font-display);
+  font-size: clamp(68px, 13vw, 170px); line-height: 0.9; letter-spacing: 2px;
+  opacity: 0; animation: fadeUp 0.7s ease 0.4s forwards;
+}
+.hero-name span { color: var(--accent); }
+.hero-sub {
+  font-size: clamp(15px, 2vw, 20px); font-weight: 300;
+  color: rgba(245,240,232,0.7); margin-top: 28px; max-width: 580px; line-height: 1.65;
+  opacity: 0; animation: fadeUp 0.7s ease 0.6s forwards;
+}
+.hero-tags {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;
+  opacity: 0; animation: fadeUp 0.7s ease 0.8s forwards;
+}
+.tag {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+  padding: 8px 14px; border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(245,240,232,0.65); text-transform: uppercase;
+}
+.tag.hot { background: var(--accent); color: var(--black); border-color: var(--accent); font-weight: 700; }
+.hero-scroll-hint {
+  margin-top: 48px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px;
+  color: rgba(245,240,232,0.3); display: flex; align-items: center; gap: 12px;
+  opacity: 0; animation: fadeUp 0.6s ease 1.1s forwards;
+}
+.scroll-line { width: 36px; height: 1px; background: rgba(245,240,232,0.25); }
+.hero-bg-word {
+  position: absolute; right: -10px; top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-family: var(--font-display); font-size: clamp(100px, 18vw, 220px);
+  color: rgba(255,255,255,0.015); pointer-events: none;
+  letter-spacing: 10px; white-space: nowrap; user-select: none;
+}
+
+/* WHY ME */
+#why { background: var(--white); color: var(--black); min-height: 100vh; }
+#why .section-label { color: var(--accent); }
+#why h2 { color: var(--black); }
+#why .divider { background: var(--black); }
+.why-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 2px; margin-top: 52px;
+  background: rgba(0,0,0,0.08); border: 2px solid var(--black);
+}
+.why-card {
+  background: var(--white); padding: 36px 32px;
+  transition: background 0.25s, color 0.25s; position: relative;
+}
+.why-card:hover { background: var(--black); }
+.why-card:hover .why-num { color: rgba(255,60,0,0.3); }
+.why-card:hover .why-title { color: var(--white); }
+.why-card:hover .why-body { color: rgba(245,240,232,0.65); }
+.why-card:hover .why-tag { color: var(--accent); border-color: var(--accent); }
+.why-num { font-family: var(--font-display); font-size: 56px; color: rgba(0,0,0,0.07); line-height: 1; transition: color 0.25s; }
+.why-title { font-family: var(--font-display); font-size: 26px; letter-spacing: 1px; margin: 10px 0; color: var(--black); transition: color 0.25s; }
+.why-body { font-size: 14px; line-height: 1.75; color: #3a3a3a; transition: color 0.25s; }
+.why-tag {
+  display: inline-block; margin-top: 16px; font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 2px; color: #888; text-transform: uppercase;
+  border-bottom: 1px solid #bbb; padding-bottom: 2px; transition: color 0.25s, border-color 0.25s;
+}
+
+/* JOURNEY */
+#journey { background: var(--mid); min-height: 100vh; }
+.timeline { margin-top: 52px; position: relative; padding-left: 72px; }
+.timeline::before {
+  content: ''; position: absolute; left: 16px; top: 8px; bottom: 0;
+  width: 1px; background: linear-gradient(to bottom, var(--accent) 60%, transparent);
+}
+.tl-item {
+  position: relative; margin-bottom: 52px;
+  opacity: 0; transform: translateX(-16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.tl-item.visible { opacity: 1; transform: translateX(0); }
+.tl-dot {
+  position: absolute; left: -60px; top: 8px;
+  width: 10px; height: 10px; background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(255,60,0,0.15);
+}
+.tl-year { font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px; color: var(--accent); margin-bottom: 7px; text-transform: uppercase; }
+.tl-org { font-family: var(--font-display); font-size: 30px; letter-spacing: 1px; line-height: 1; margin-bottom: 6px; }
+.tl-role { font-size: 13px; color: rgba(245,240,232,0.45); letter-spacing: 0.5px; margin-bottom: 12px; font-style: italic; }
+.tl-body { font-size: 14px; line-height: 1.75; color: rgba(245,240,232,0.7); max-width: 580px; }
+
+/* WINS */
+#wins { background: var(--black); min-height: 80vh; }
+.wins-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; margin-top: 52px; background: rgba(255,255,255,0.06);
+}
+.win-card { background: var(--black); padding: 32px 24px; transition: background 0.2s; }
+.win-card:hover { background: #111; }
+.win-icon { font-size: 26px; margin-bottom: 14px; display: block; }
+.win-stat { font-family: var(--font-display); font-size: 50px; color: var(--accent2); line-height: 1; }
+.win-label { font-size: 13px; color: rgba(245,240,232,0.55); margin-top: 6px; line-height: 1.55; }
+.win-source { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; color: rgba(245,240,232,0.25); margin-top: 12px; text-transform: uppercase; }
+
+/* SKILLS */
+#skills { background: #0d0d0d; min-height: 80vh; }
+.skills-split { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 52px; }
+.skill-group-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 28px; }
+.skill-bar { margin-bottom: 22px; }
+.skill-bar-label { display: flex; justify-content: space-between; font-size: 13px; color: rgba(245,240,232,0.8); margin-bottom: 8px; }
+.skill-bar-label span { font-family: var(--font-mono); font-size: 10px; color: rgba(245,240,232,0.35); }
+.skill-bar-track { height: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.skill-bar-fill { height: 100%; background: var(--accent); width: 0; transition: width 1.3s cubic-bezier(0.16,1,0.3,1); }
+.skill-bar-fill.go { width: var(--w); }
+.grow-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.grow-chip {
+  font-size: 12px; padding: 8px 14px; border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(245,240,232,0.55); transition: border-color 0.2s, color 0.2s; cursor: default;
+}
+.grow-chip:hover { border-color: var(--accent2); color: var(--accent2); }
+.honest-box { margin-top: 36px; padding: 24px; border: 1px solid rgba(255,255,255,0.1); }
+.honest-box-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+.honest-box p { font-size: 14px; line-height: 1.75; color: rgba(245,240,232,0.65); }
+
+/* CLOSING */
+#closing {
+  background: var(--accent); color: var(--black);
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center; padding: 100px 40px 80px;
+}
+.closing-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 4px; color: rgba(0,0,0,0.45); text-transform: uppercase; margin-bottom: 20px; }
+.closing-big { font-family: var(--font-display); font-size: clamp(56px, 10vw, 130px); letter-spacing: 2px; line-height: 0.9; color: var(--black); }
+.closing-sub { font-size: clamp(15px,2vw,18px); font-weight: 300; color: rgba(0,0,0,0.65); margin-top: 24px; max-width: 480px; line-height: 1.65; }
+.closing-btn {
+  display: inline-block; margin-top: 44px; font-family: var(--font-display);
+  font-size: 22px; letter-spacing: 4px; background: var(--black);
+  color: var(--white); border: none; padding: 18px 52px; cursor: pointer;
+  text-decoration: none; transition: background 0.2s, transform 0.15s;
+}
+.closing-btn:hover { background: #1a1a1a; transform: translateY(-2px); }
+.closing-note { margin-top: 44px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 3px; color: rgba(0,0,0,0.35); text-transform: uppercase; line-height: 1.8; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  section { padding: 100px 32px 60px; }
+  nav { padding: 14px 24px; }
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .wins-grid { grid-template-columns: 1fr 1fr; }
+  .why-grid { grid-template-columns: 1fr; }
+  .skills-split { grid-template-columns: 1fr; gap: 40px; }
+}
+
+/* MOBILE */
+@media (max-width: 560px) {
+  section { padding: 90px 20px 50px; }
+  nav { padding: 12px 20px; }
+  .nav-logo { font-size: 14px; letter-spacing: 1px; }
+
+  #hero { padding-top: 80px; }
+  .hero-name { font-size: clamp(60px, 19vw, 100px); }
+  .hero-sub { font-size: 14px; margin-top: 20px; }
+  .tag { font-size: 9px; padding: 6px 10px; letter-spacing: 1px; }
+
+  h2 { font-size: clamp(30px, 9vw, 52px); }
+
+  .why-grid { border-width: 1px; }
+  .why-card { padding: 24px 18px; }
+  .why-num { font-size: 42px; }
+  .why-title { font-size: 20px; }
+  .why-body { font-size: 13px; }
+
+  .timeline { padding-left: 40px; }
+  .timeline::before { left: 10px; }
+  .tl-dot { left: -32px; }
+  .tl-org { font-size: 22px; }
+  .tl-body { font-size: 13px; }
+
+  .wins-grid { grid-template-columns: 1fr 1fr; }
+  .win-card { padding: 20px 14px; }
+  .win-stat { font-size: 36px; }
+  .win-label { font-size: 12px; }
+
+  .skill-bar-label { font-size: 12px; }
+
+  #closing { padding: 80px 24px 60px; }
+  .closing-big { font-size: clamp(44px, 15vw, 80px); }
+  .closing-sub { font-size: 14px; }
+  .closing-btn { font-size: 18px; padding: 14px 32px; letter-spacing: 3px; }
+  .closing-note { font-size: 8px; letter-spacing: 1px; }
+}
+
+/* Touch — disable hover card flips */
+@media (hover: none) {
+  .why-card:hover { background: var(--white); }
+  .why-card:hover .why-title { color: var(--black); }
+  .why-card:hover .why-body { color: #3a3a3a; }
+  .why-card:hover .why-tag { color: #888; border-color: #bbb; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="nav-logo">GULLY LABS × KUNAL</div>
+  <ul class="nav-links">
+    <li><a href="#why">Why Me</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#wins">Wins</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#closing">Let's Go</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('closing').scrollIntoView({behavior:'smooth'})">HIRE ME</button>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#why" onclick="closeMenu()">Why Me</a>
+  <a href="#journey" onclick="closeMenu()">Journey</a>
+  <a href="#wins" onclick="closeMenu()">Wins</a>
+  <a href="#skills" onclick="closeMenu()">Skills</a>
+  <a href="#closing" onclick="closeMenu()">Let's Go</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-word">GULLY</div>
+  <p class="hero-eyebrow">// Intern Application — 2026</p>
+  <h1 class="hero-name">KUNAL<br><span>KANDPAL</span></h1>
+  <p class="hero-sub">The only applicant who studied shoes before learning business. Now I'm here to help Gully Labs own every room it walks into.</p>
+  <div class="hero-tags">
+    <span class="tag hot">FDDI → BBA → MBA</span>
+    <span class="tag">Mars Wrigley Alumni</span>
+    <span class="tag">Operations & Brand</span>
+    <span class="tag">Built Campus Network App</span>
+    <span class="tag">Ideation Winner @ VIT</span>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>SCROLL DOWN
+  </div>
+</section>
+
+<!-- WHY ME -->
+<section id="why">
+  <span class="section-label">// The Case</span>
+  <h2>WHY THIS<br>IS A NO-BRAINER</h2>
+  <div class="divider"></div>
+  <div class="why-grid">
+    <div class="why-card reveal">
+      <div class="why-num">01</div>
+      <div class="why-title">I Literally Studied Shoes</div>
+      <div class="why-body">FDDI — Footwear Design & Development Institute. India's only institute dedicated entirely to footwear. While everyone else googled "how are shoes made", I spent three years inside material labs understanding last shapes, understanding what makes a sneaker actually work. This isn't borrowed knowledge. It's in my DNA.</div>
+      <span class="why-tag">FDDI Chandigarh</span>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-num">02</div>
+      <div class="why-title">I've Shipped Real Work</div>
+      <div class="why-body">At Mars Wrigley, I didn't just shadow someone. I managed actual product launches — Snickers, Galaxy — across sales, supply chain, and marketing simultaneously. When things went sideways (they always do), I made it work. The "figure it out" muscle? Already built.</div>
+      <span class="why-tag">Mars Wrigley</span>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-num">03</div>
+      <div class="why-title">I Hustle, Then Build Systems</div>
+      <div class="why-body">Won a campus ideation competition at VIT Chennai. Then didn't stop — I actually built Vybe, a social network app for VIT students, from scratch. Pitch, build, ship. That's not a line on my resume. That's my reflex. FDDI BBA + MBA means I toggle between street-level instinct and structured thinking.</div>
+      <span class="why-tag">Vybe — Campus Network App</span>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-num">04</div>
+      <div class="why-title">I Carry Brands Like They've Won</div>
+      <div class="why-body">Four solo trips in the last year. I walk into every room — new city, new people — with the same energy. That's not a personality hack. That's who I am. Gully Labs needs someone who represents the brand in every external conversation. I don't need coaching on alpha energy. I show up with it.</div>
+      <span class="why-tag">No off days</span>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey">
+  <span class="section-label">// The Journey</span>
+  <h2>EVERY STEP<br>WAS POINTED HERE</h2>
+  <div class="divider"></div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2019 — 2022</div>
+      <div class="tl-org">FDDI CHANDIGARH</div>
+      <div class="tl-role">BBA — Retail & Fashion Merchandising · Footwear Specialisation</div>
+      <div class="tl-body">India's premier footwear institute. Not just theory — material science, production processes, retail mechanics. I learned the anatomy of a shoe the way a doctor learns anatomy. By the time I graduated, I understood product in a way most brand people never will.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2021</div>
+      <div class="tl-org">BLACKBERRY</div>
+      <div class="tl-role">Supply Chain Intern</div>
+      <div class="tl-body">First real look inside a global supply chain. Learned how decisions made in spreadsheets ripple out to shelves. Understood the gap between strategy and execution — and fell in love with closing that gap.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2022 — 2023</div>
+      <div class="tl-org">MARS WRIGLEY</div>
+      <div class="tl-role">Project Executive — Snickers & Galaxy</div>
+      <div class="tl-body">Managed product launches end-to-end. One week: supply chain. Next: marketing brief. Then: sales channel strategy. Worked at the intersection of everything — exactly what Gully Labs needs. Didn't just execute tasks. Owned outcomes.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2024 — Present</div>
+      <div class="tl-org">VIT CHENNAI</div>
+      <div class="tl-role">MBA — Operations · Semester II</div>
+      <div class="tl-body">Won the campus ideation competition. Built Vybe — a full social network web app for the VIT campus community. Also developing GeoSignal, a geopolitical market intelligence platform. Not just studying business. Building things between lectures.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WINS -->
+<section id="wins">
+  <span class="section-label">// The Numbers</span>
+  <h2>WINS THAT<br>ACTUALLY MATTER</h2>
+  <div class="divider"></div>
+  <div class="wins-grid">
+    <div class="win-card reveal">
+      <span class="win-icon">&#127942;</span>
+      <div class="win-stat">1ST</div>
+      <div class="win-label">Place — Ideation Competition, VIT Chennai MBA</div>
+      <div class="win-source">VIT Chennai · 2025</div>
+    </div>
+    <div class="win-card reveal">
+      <span class="win-icon">&#128640;</span>
+      <div class="win-stat">2</div>
+      <div class="win-label">Major FMCG launches managed at Mars Wrigley</div>
+      <div class="win-source">Mars Wrigley · 2022–23</div>
+    </div>
+    <div class="win-card reveal">
+      <span class="win-icon">&#128241;</span>
+      <div class="win-stat">1</div>
+      <div class="win-label">Campus social network app built from zero — Vybe, live for VIT students</div>
+      <div class="win-source">VIT Chennai · 2025</div>
+    </div>
+    <div class="win-card reveal">
+      <span class="win-icon">&#9992;</span>
+      <div class="win-stat">4</div>
+      <div class="win-label">Solo trips in the last year — walk in unknown, figure it out every time</div>
+      <div class="win-source">Personal · 2024–25</div>
+    </div>
+    <div class="win-card reveal">
+      <span class="win-icon">&#128095;</span>
+      <div class="win-stat">3+</div>
+      <div class="win-label">Years at FDDI — the only MBA applicant who knows what goes into a shoe</div>
+      <div class="win-source">FDDI Chandigarh · 2019–22</div>
+    </div>
+    <div class="win-card reveal">
+      <span class="win-icon">&#9889;</span>
+      <div class="win-stat">&#8734;</div>
+      <div class="win-label">Willingness to figure it out. Gap spotted? Roadmap built. Problem solved.</div>
+      <div class="win-source">Always on</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <span class="section-label">// The Arsenal</span>
+  <h2>WHAT I BRING<br>TO THE TABLE</h2>
+  <div class="divider"></div>
+  <div class="skills-split">
+    <div>
+      <p class="skill-group-title">// Hard skills — already there</p>
+      <div class="skill-bar">
+        <div class="skill-bar-label">Footwear Industry Knowledge <span>Rare</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:95%"></div></div>
+      </div>
+      <div class="skill-bar">
+        <div class="skill-bar-label">Product & Brand Strategy <span>Strong</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:88%"></div></div>
+      </div>
+      <div class="skill-bar">
+        <div class="skill-bar-label">Cross-functional Comms <span>Strong</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:87%"></div></div>
+      </div>
+      <div class="skill-bar">
+        <div class="skill-bar-label">Supply Chain & Operations <span>Strong</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:84%"></div></div>
+      </div>
+      <div class="skill-bar">
+        <div class="skill-bar-label">Ideation & Product Building <span>Strong</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:82%"></div></div>
+      </div>
+      <div class="skill-bar">
+        <div class="skill-bar-label">Go-to-Market Planning <span>Good</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:79%"></div></div>
+      </div>
+    </div>
+    <div>
+      <p class="skill-group-title">// What I'll level up at Gully Labs</p>
+      <div class="grow-chips">
+        <div class="grow-chip">Influencer strategy at scale</div>
+        <div class="grow-chip">Sneaker community building</div>
+        <div class="grow-chip">Rollout production mgmt</div>
+        <div class="grow-chip">Culture-first storytelling</div>
+        <div class="grow-chip">D2C growth mechanics</div>
+        <div class="grow-chip">Negotiating with creators</div>
+        <div class="grow-chip">Performance marketing</div>
+        <div class="grow-chip">India streetwear landscape</div>
+        <div class="grow-chip">Collab deal structuring</div>
+        <div class="grow-chip">Content ops at speed</div>
+      </div>
+      <div class="honest-box">
+        <p class="honest-box-label">The honest truth</p>
+        <p>I'm not here to look polished. I'm here to show up every day with Day 0 energy and grow fast. I know enough to be useful immediately. I'm hungry enough to be dangerous long-term.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section id="closing">
+  <p class="closing-label">// The Ask</p>
+  <div class="closing-big">GIVE ME<br>THE SHOT.</div>
+  <p class="closing-sub">No other applicant walked in with footwear in their blood, FMCG launches on their resume, and a campus app built from scratch. I don't need to be convinced Gully Labs will be massive. I'm already certain of it.</p>
+  <a class="closing-btn" href="mailto:kandpalkunal@gmail.com">LET'S TALK &#8594;</a>
+  <p class="closing-note">
+    Kunal Kandpal &middot; VIT Chennai MBA &middot; FDDI Chandigarh BBA &middot; Mars Wrigley Alumni<br>
+    Update the email above before sending
+  </p>
+</section>
+
+<script>
+// Progress bar
+var bar = document.getElementById('progressBar');
+window.addEventListener('scroll', function() {
+  var total = document.body.scrollHeight - window.innerHeight;
+  if (total > 0) bar.style.width = Math.min(Math.round((window.scrollY / total) * 100), 100) + '%';
+});
+
+// Hamburger
+var hamburger = document.getElementById('hamburger');
+var mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', function() {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+function closeMenu() {
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+}
+
+// Intersection Observer
+if ('IntersectionObserver' in window) {
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal, .tl-item').forEach(function(el) {
+    observer.observe(el);
+  });
+
+  var barsAnimated = false;
+  var barObserver = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting && !barsAnimated) {
+      barsAnimated = true;
+      document.querySelectorAll('.skill-bar-fill').forEach(function(b) { b.classList.add('go'); });
+    }
+  }, { threshold: 0.1 });
+  barObserver.observe(document.getElementById('skills'));
+} else {
+  // Fallback for old browsers — show everything immediately
+  document.querySelectorAll('.reveal, .tl-item').forEach(function(el) { el.classList.add('visible'); });
+  document.querySelectorAll('.skill-bar-fill').forEach(function(b) { b.classList.add('go'); });
+}
+</script>
+</body>
+</html>
